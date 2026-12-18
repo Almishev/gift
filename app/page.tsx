@@ -74,13 +74,6 @@ export default function HomePage() {
 
       <footer className="footer">
         <span>Almishevi · Christmas wishes, kept with care</span>
-        <span>
-          The opening view is a{" "}
-          <a href="https://pchen66.github.io/Panolens/" target="_blank" rel="noreferrer">
-            Panolens
-          </a>{" "}
-          panorama.
-        </span>
         <span className="footer-credit">
           This project is made possible with the kind support of Ivan and Anton Almishevi.
         </span>

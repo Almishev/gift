@@ -24,6 +24,9 @@ export const metadata: Metadata = {
   },
   description:
     "A Christmas house for gift wishes. Ask for a present and tell us why it matters.",
+  verification: {
+    google: "wtLIBQEghTlML6Dvu060bUsCgjO6jcMElHjt0phyLyY",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
