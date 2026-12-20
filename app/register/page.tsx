@@ -1,10 +1,5 @@
-import type { Metadata } from "next";
-import RegisterForm from "@/components/RegisterForm";
-
-export const metadata: Metadata = {
-  title: "Join",
-};
+import { redirect } from "next/navigation";
 
 export default function RegisterPage() {
-  return <RegisterForm />;
+  redirect("/bg/register");
 }

@@ -3,7 +3,11 @@
 import Link from "next/link";
 import { signOut, useSession } from "next-auth/react";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import type { Locale } from "@/lib/i18n/config";
+import type { Dictionary } from "@/lib/i18n/types";
+import { isLocale } from "@/lib/i18n/config";
+import { dictionaries } from "@/lib/i18n/dictionaries";
 
 function Mark() {
   return (
@@ -17,11 +21,19 @@ function Mark() {
   );
 }
 
-export default function Nav() {
+export default function Nav({ locale, messages }: { locale: Locale; messages: Dictionary }) {
   const { data, status } = useSession();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const user = data?.user;
+  const rest = pathname.replace(/^\/(bg|el|en)(?=\/|$)/, "");
+  const pathLocale = pathname.split("/").filter(Boolean)[0];
+  const activeLocale: Locale = isLocale(pathLocale) ? pathLocale : locale;
+  const activeMessages: Dictionary = dictionaries[activeLocale];
+
+  useEffect(() => {
+    document.documentElement.lang = activeLocale;
+  }, [activeLocale]);
 
   function close() {
     setOpen(false);
@@ -29,7 +41,7 @@ export default function Nav() {
 
   return (
     <header className="nav">
-      <Link href="/" className="brand" onClick={close}>
+      <Link href={`/${activeLocale}`} className="brand" onClick={close}>
         <Mark />
         <span>Almishevi</span>
       </Link>
@@ -37,32 +49,32 @@ export default function Nav() {
         type="button"
         className="nav-toggle"
         aria-expanded={open}
-        aria-label={open ? "Close menu" : "Open menu"}
+        aria-label={open ? activeMessages.common.closeMenu : activeMessages.common.openMenu}
         onClick={() => setOpen((value) => !value)}
       >
         <span />
         <span />
       </button>
       <nav className={open ? "nav-links open" : "nav-links"}>
-        <Link href="/" onClick={close} aria-current={pathname === "/" ? "page" : undefined}>
-          Home
+        <Link href={`/${activeLocale}`} onClick={close} aria-current={pathname === `/${activeLocale}` ? "page" : undefined}>
+          {activeMessages.common.home}
         </Link>
         {status === "authenticated" && (
           <Link
-            href="/wish"
+            href={`/${activeLocale}/wish`}
             onClick={close}
             aria-current={pathname === "/wish" ? "page" : undefined}
           >
-            Your wish
+            {activeMessages.common.wish}
           </Link>
         )}
         {user?.role === "admin" && (
           <Link
-            href="/admin"
+            href={`/${activeLocale}/admin`}
             onClick={close}
             aria-current={pathname === "/admin" ? "page" : undefined}
           >
-            Ledger
+            {activeMessages.common.ledger}
           </Link>
         )}
         {status === "loading" ? (
@@ -73,16 +85,29 @@ export default function Nav() {
             <button
               type="button"
               className="btn btn-tiny btn-ghost"
-              onClick={() => signOut({ callbackUrl: "/" })}
+              onClick={() => signOut({ callbackUrl: `/${activeLocale}` })}
             >
-              Sign out
+              {activeMessages.common.signOut}
             </button>
           </div>
         ) : (
-          <Link href="/login" className="btn btn-tiny btn-gold" onClick={close}>
-            Sign in
+          <Link href={`/${activeLocale}/login`} className="btn btn-tiny btn-gold" onClick={close}>
+            {activeMessages.common.signIn}
           </Link>
         )}
+        <div className="locale-switch" aria-label="Language">
+          {(["bg", "el", "en"] as const).map((item) => (
+            <Link
+              key={item}
+              href={`/${item}${rest || ""}`}
+              onClick={close}
+              aria-current={item === activeLocale ? "page" : undefined}
+              lang={item}
+            >
+              {item === "bg" ? "BG" : item === "el" ? "EL" : "EN"}
+            </Link>
+          ))}
+        </div>
       </nav>
     </header>
   );

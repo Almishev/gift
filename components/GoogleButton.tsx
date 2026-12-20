@@ -2,6 +2,8 @@
 
 import { signIn } from "next-auth/react";
 import { useState } from "react";
+import type { Locale } from "@/lib/i18n/config";
+import type { Dictionary } from "@/lib/i18n/types";
 
 function GoogleMark() {
   return (
@@ -26,7 +28,7 @@ function GoogleMark() {
   );
 }
 
-export default function GoogleButton() {
+export default function GoogleButton({ locale, messages }: { locale: Locale; messages: Dictionary }) {
   const [pending, setPending] = useState(false);
 
   return (
@@ -36,11 +38,11 @@ export default function GoogleButton() {
       disabled={pending}
       onClick={() => {
         setPending(true);
-        void signIn("google", { callbackUrl: "/wish" });
+        void signIn("google", { callbackUrl: `/${locale}/wish` });
       }}
     >
       <GoogleMark />
-      {pending ? "Opening Google…" : "Continue with Google"}
+      {pending ? messages.common.opening : "Google"}
     </button>
   );
 }

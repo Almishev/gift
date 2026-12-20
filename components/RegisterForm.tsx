@@ -6,8 +6,10 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import GoogleButton from "@/components/GoogleButton";
 import { checkRegistration } from "@/lib/validators";
+import type { Locale } from "@/lib/i18n/config";
+import type { Dictionary } from "@/lib/i18n/types";
 
-export default function RegisterForm() {
+export default function RegisterForm({ locale, messages }: { locale: Locale; messages: Dictionary }) {
   const router = useRouter();
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
@@ -21,7 +23,7 @@ export default function RegisterForm() {
     event.preventDefault();
     setError(null);
 
-    const checked = checkRegistration({ username, email, password, confirm });
+    const checked = checkRegistration({ username, email, password, confirm }, locale);
     if (!checked.ok) {
       setError(checked.error);
       return;
@@ -36,7 +38,7 @@ export default function RegisterForm() {
       });
       const payload = (await response.json().catch(() => null)) as { error?: string } | null;
       if (!response.ok) {
-        setError(payload?.error || "The account could not be opened.");
+        setError(payload?.error || messages.auth.accountError);
         setPending(false);
         return;
       }
@@ -47,14 +49,14 @@ export default function RegisterForm() {
         redirect: false,
       });
       if (!result || result.error) {
-        router.push("/login");
+        router.push(`/${locale}/login`);
         return;
       }
-      router.push("/wish");
+      router.push(`/${locale}/wish`);
       router.refresh();
     } catch {
       setPending(false);
-      setError("We could not reach the house just now. Please try again.");
+      setError(messages.auth.networkError);
     }
   }
 
@@ -62,20 +64,20 @@ export default function RegisterForm() {
     <main className="sheet-page">
       <section className="sheet">
         <p className="eyebrow">Almishevi</p>
-        <h1>Join the house</h1>
+        <h1>{messages.auth.registerTitle}</h1>
         <p className="sheet-lede">
-          A username and a password are enough. Google will do, too.
+          {messages.auth.registerLede}
         </p>
         {error && (
           <p className="alert" role="alert">
             {error}
           </p>
         )}
-        <GoogleButton />
-        <p className="divider">or create a place</p>
+        <GoogleButton locale={locale} messages={messages} />
+        <p className="divider">{messages.auth.dividerCreate}</p>
         <form className="form" onSubmit={onSubmit}>
           <label className="field">
-            <span>Username</span>
+            <span>{messages.auth.username}</span>
             <input
               name="username"
               autoComplete="username"
@@ -87,7 +89,7 @@ export default function RegisterForm() {
             />
           </label>
           <label className="field">
-            <span>Email</span>
+            <span>{messages.auth.email}</span>
             <input
               name="email"
               type="email"
@@ -99,13 +101,13 @@ export default function RegisterForm() {
           </label>
           <div className="field">
             <span className="form-row">
-              <label htmlFor="password">Password</label>
+              <label htmlFor="password">{messages.auth.password}</label>
               <button
                 type="button"
                 className="linkish"
                 onClick={() => setShowPassword((value) => !value)}
               >
-                {showPassword ? "Hide" : "Show"}
+                {showPassword ? messages.auth.hide : messages.auth.show}
               </button>
             </span>
             <input
@@ -120,7 +122,7 @@ export default function RegisterForm() {
             />
           </div>
           <label className="field">
-            <span>Confirm password</span>
+            <span>{messages.auth.confirmPassword}</span>
             <input
               name="confirm"
               type={showPassword ? "text" : "password"}
@@ -132,11 +134,11 @@ export default function RegisterForm() {
             />
           </label>
           <button className="btn btn-gold btn-block" type="submit" disabled={pending}>
-            {pending ? "Writing your name…" : "Create my account"}
+            {pending ? messages.auth.pendingRegister : messages.auth.createMyAccount}
           </button>
         </form>
         <p className="switch">
-          Already with us? <Link href="/login">Sign in</Link>
+          {messages.auth.alreadyHere} <Link href={`/${locale}/login`}>{messages.auth.login}</Link>
         </p>
       </section>
     </main>

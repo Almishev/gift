@@ -5,8 +5,10 @@ import { signIn } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import GoogleButton from "@/components/GoogleButton";
+import type { Locale } from "@/lib/i18n/config";
+import type { Dictionary } from "@/lib/i18n/types";
 
-export default function LoginForm() {
+export default function LoginForm({ locale, messages }: { locale: Locale; messages: Dictionary }) {
   const router = useRouter();
   const params = useSearchParams();
   const [username, setUsername] = useState("");
@@ -29,13 +31,13 @@ export default function LoginForm() {
 
     if (!result || result.error) {
       setPending(false);
-      setError("Those details do not match our book.");
+      setError(messages.auth.loginError);
       return;
     }
 
     const sessionResponse = await fetch("/api/auth/session", { cache: "no-store" });
     const session = (await sessionResponse.json()) as { user?: { role?: string } };
-    router.push(session.user?.role === "admin" ? "/admin" : "/wish");
+    router.push(session.user?.role === "admin" ? `/${locale}/admin` : `/${locale}/wish`);
     router.refresh();
   }
 
@@ -43,14 +45,13 @@ export default function LoginForm() {
     <main className="sheet-page">
       <section className="sheet">
         <p className="eyebrow">Almishevi</p>
-        <h1>Welcome back</h1>
+        <h1>{messages.auth.loginTitle}</h1>
         <p className="sheet-lede">
-          Sign in to leave a wish, or to read the ledger if you keep the house.
+          {messages.auth.loginLede}
         </p>
         {googleFailed && (
           <p className="alert" role="alert">
-            Google sign-in did not finish. In Google Cloud, allow this redirect
-            address: http://localhost:3000/api/auth/callback/google
+            {messages.auth.googleError} {messages.auth.googleRedirect} http://localhost:3000/api/auth/callback/google
           </p>
         )}
         {error && (
@@ -58,11 +59,11 @@ export default function LoginForm() {
             {error}
           </p>
         )}
-        <GoogleButton />
-        <p className="divider">or with a password</p>
+        <GoogleButton locale={locale} messages={messages} />
+        <p className="divider">{messages.auth.dividerPassword}</p>
         <form className="form" onSubmit={onSubmit}>
           <label className="field">
-            <span>Username</span>
+            <span>{messages.auth.username}</span>
             <input
               name="username"
               autoComplete="username"
@@ -73,13 +74,13 @@ export default function LoginForm() {
           </label>
           <div className="field">
             <span className="form-row">
-              <label htmlFor="password">Password</label>
+              <label htmlFor="password">{messages.auth.password}</label>
               <button
                 type="button"
                 className="linkish"
                 onClick={() => setShowPassword((value) => !value)}
               >
-                {showPassword ? "Hide" : "Show"}
+                {showPassword ? messages.auth.hide : messages.auth.show}
               </button>
             </span>
             <input
@@ -93,11 +94,11 @@ export default function LoginForm() {
             />
           </div>
           <button className="btn btn-gold btn-block" type="submit" disabled={pending}>
-            {pending ? "Checking the book…" : "Sign in"}
+            {pending ? messages.auth.pendingLogin : messages.auth.login}
           </button>
         </form>
         <p className="switch">
-          New here? <Link href="/register">Create an account</Link>
+          {messages.auth.newHere} <Link href={`/${locale}/register`}>{messages.auth.createAccount}</Link>
         </p>
       </section>
     </main>

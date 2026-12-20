@@ -6,6 +6,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { formatWhen, joinedWith } from "@/lib/format";
 import type { LedgerUser } from "@/lib/types";
+import type { Locale } from "@/lib/i18n/config";
+import type { Dictionary } from "@/lib/i18n/types";
 
 type Row = {
   key: string;
@@ -13,7 +15,7 @@ type Row = {
   gift: LedgerUser["gifts"][number] | null;
 };
 
-export default function Ledger() {
+export default function Ledger({ locale, messages }: { locale: Locale; messages: Dictionary }) {
   const { data, status } = useSession();
   const router = useRouter();
   const [users, setUsers] = useState<LedgerUser[] | null>(null);
@@ -21,7 +23,7 @@ export default function Ledger() {
   const [query, setQuery] = useState("");
 
   useEffect(() => {
-    if (status === "unauthenticated") router.replace("/login");
+    if (status === "unauthenticated") router.replace(`/${locale}/login`);
   }, [status, router]);
 
   useEffect(() => {
@@ -35,7 +37,7 @@ export default function Ledger() {
           | { users?: LedgerUser[]; error?: string }
           | null;
         if (response.status === 401) {
-          router.replace("/login");
+          router.replace(`/${locale}/login`);
           return;
         }
         if (!response.ok || !payload?.users) {
@@ -80,10 +82,10 @@ export default function Ledger() {
       <main className="sheet-page">
         <section className="sheet">
           <p className="eyebrow">Almishevi</p>
-          <h1>This ledger is kept for the household.</h1>
-          <p className="sheet-lede">Guests may leave a wish, and the keeper reads the list.</p>
-          <Link className="btn btn-gold" href="/">
-            Return home
+          <h1>{messages.admin.forbiddenTitle}</h1>
+          <p className="sheet-lede">{messages.admin.forbiddenText}</p>
+          <Link className="btn btn-gold" href={`/${locale}`}>
+            {messages.admin.returnHome}
           </Link>
         </section>
       </main>
@@ -93,7 +95,7 @@ export default function Ledger() {
   if (status !== "authenticated" || !users) {
     return (
       <main className="ledger-page">
-        <p className="quiet">{error || "Opening the ledger…"}</p>
+        <p className="quiet">{error || messages.admin.opening}</p>
       </main>
     );
   }
@@ -105,33 +107,33 @@ export default function Ledger() {
     <main className="ledger-page">
       <div className="ledger-head">
         <div>
-          <p className="eyebrow">Household</p>
-          <h1>The household ledger</h1>
-          <p className="sheet-lede">Every guest, and the gift they asked for.</p>
+          <p className="eyebrow">{messages.admin.householdEyebrow}</p>
+          <h1>{messages.admin.ledgerTitle}</h1>
+          <p className="sheet-lede">{messages.admin.ledgerLede}</p>
         </div>
         <label className="search-label">
-          <span className="sr">Search the ledger</span>
+          <span className="sr">{messages.admin.searchLabel}</span>
           <input
             className="search"
             value={query}
-            placeholder="Search guests or gifts"
+            placeholder={messages.admin.searchPlaceholder}
             onChange={(event) => setQuery(event.target.value)}
           />
         </label>
       </div>
 
-      <section className="stats" aria-label="Ledger totals">
+      <section className="stats" aria-label={messages.admin.totalsLabel}>
         <article className="stat">
           <b>{users.length}</b>
-          <span>Registered guests</span>
+          <span>{messages.admin.registeredGuests}</span>
         </article>
         <article className="stat">
           <b>{wishCount}</b>
-          <span>Gifts asked for</span>
+          <span>{messages.admin.giftsAsked}</span>
         </article>
         <article className="stat">
           <b>{waiting}</b>
-          <span>Still deciding</span>
+          <span>{messages.admin.stillDeciding}</span>
         </article>
       </section>
 
@@ -145,20 +147,20 @@ export default function Ledger() {
         <table>
           <thead>
             <tr>
-              <th>Guest</th>
-              <th>Role</th>
-              <th>Signed in with</th>
-              <th>Registered</th>
-              <th>Gift</th>
-              <th>Why they want it</th>
-              <th>Asked</th>
+              <th>{messages.admin.guest}</th>
+              <th>{messages.admin.role}</th>
+              <th>{messages.admin.signedInWith}</th>
+              <th>{messages.admin.registered}</th>
+              <th>{messages.admin.gift}</th>
+              <th>{messages.admin.reason}</th>
+              <th>{messages.admin.asked}</th>
             </tr>
           </thead>
           <tbody>
             {rows.length === 0 && (
               <tr>
                 <td colSpan={7} className="muted">
-                  Nothing matches that search.
+                  {messages.admin.noMatches}
                 </td>
               </tr>
             )}
@@ -166,18 +168,18 @@ export default function Ledger() {
               <tr key={row.key}>
                 <td>
                   <strong>{row.user.username}</strong>
-                  <span className="sub">{row.user.email || "No email"}</span>
+                  <span className="sub">{row.user.email || messages.admin.noEmail}</span>
                 </td>
                 <td>
                   <span className={row.user.role === "admin" ? "pill pill-admin" : "pill pill-user"}>
-                    {row.user.role === "admin" ? "Household" : "Guest"}
+                    {row.user.role === "admin" ? messages.admin.household : messages.admin.guestRole}
                   </span>
                 </td>
-                <td>{joinedWith(row.user)}</td>
-                <td>{formatWhen(row.user.createdAt)}</td>
-                <td>{row.gift ? row.gift.gift : <span className="muted">No wish yet</span>}</td>
+                <td>{joinedWith(row.user, locale, messages)}</td>
+                <td>{formatWhen(row.user.createdAt, locale)}</td>
+                <td>{row.gift ? row.gift.gift : <span className="muted">{messages.admin.noWish}</span>}</td>
                 <td className="reason">{row.gift ? row.gift.reason : "—"}</td>
-                <td>{row.gift ? formatWhen(row.gift.createdAt) : "—"}</td>
+                <td>{row.gift ? formatWhen(row.gift.createdAt, locale) : "—"}</td>
               </tr>
             ))}
           </tbody>

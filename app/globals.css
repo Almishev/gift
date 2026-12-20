@@ -113,6 +113,24 @@ h3 {
   gap: 0.75rem;
 }
 
+.locale-switch {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-left: 0.25rem;
+  padding-left: 0.75rem;
+  border-left: 1px solid rgba(231, 201, 138, 0.35);
+}
+
+.locale-switch a {
+  min-width: 2rem;
+  padding: 0.25rem;
+  text-align: center;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
 .nav-user {
   color: var(--gold);
   font-family: var(--font-display), Georgia, serif;
@@ -755,6 +773,14 @@ tr:hover td {
 
   .nav-links.open {
     display: flex;
+  }
+
+  .locale-switch {
+    width: 100%;
+    margin: 0.35rem 0 0;
+    padding: 0.65rem 0 0;
+    border-left: 0;
+    border-top: 1px solid rgba(231, 201, 138, 0.35);
   }
 
   .hero {

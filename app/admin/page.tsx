@@ -1,10 +1,5 @@
-import type { Metadata } from "next";
-import Ledger from "@/components/Ledger";
-
-export const metadata: Metadata = {
-  title: "Ledger",
-};
+import { redirect } from "next/navigation";
 
 export default function AdminPage() {
-  return <Ledger />;
+  redirect("/bg/admin");
 }

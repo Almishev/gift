@@ -1,10 +1,5 @@
-import type { Metadata } from "next";
-import WishDesk from "@/components/WishDesk";
-
-export const metadata: Metadata = {
-  title: "Your wish",
-};
+import { redirect } from "next/navigation";
 
 export default function WishPage() {
-  return <WishDesk />;
+  redirect("/bg/wish");
 }

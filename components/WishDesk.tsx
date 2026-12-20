@@ -6,8 +6,10 @@ import { useEffect, useState } from "react";
 import { formatWhen } from "@/lib/format";
 import type { Wish } from "@/lib/types";
 import { checkWish, LIMITS } from "@/lib/validators";
+import type { Locale } from "@/lib/i18n/config";
+import type { Dictionary } from "@/lib/i18n/types";
 
-export default function WishDesk() {
+export default function WishDesk({ locale, messages }: { locale: Locale; messages: Dictionary }) {
   const { status } = useSession();
   const router = useRouter();
   const [wishes, setWishes] = useState<Wish[]>([]);
@@ -19,7 +21,7 @@ export default function WishDesk() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (status === "unauthenticated") router.replace("/login?from=wish");
+    if (status === "unauthenticated") router.replace(`/${locale}/login?from=wish`);
   }, [status, router]);
 
   useEffect(() => {
@@ -30,14 +32,14 @@ export default function WishDesk() {
       try {
         const response = await fetch("/api/wishes", { cache: "no-store" });
         if (response.status === 401) {
-          router.replace("/login");
+          router.replace(`/${locale}/login`);
           return;
         }
         const payload = (await response.json()) as { wishes?: Wish[]; error?: string };
         if (!response.ok) throw new Error(payload.error);
         if (!cancelled) setWishes(payload.wishes ?? []);
       } catch {
-        if (!cancelled) setError("Your wishes could not be opened just now.");
+        if (!cancelled) setError(messages.wishes.openedError);
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -53,7 +55,7 @@ export default function WishDesk() {
     setError(null);
     setNote(null);
 
-    const checked = checkWish({ gift, reason });
+    const checked = checkWish({ gift, reason }, locale);
     if (!checked.ok) {
       setError(checked.error);
       return;
@@ -70,25 +72,25 @@ export default function WishDesk() {
         | { wish?: Wish; error?: string }
         | null;
       if (!response.ok || !payload?.wish) {
-        setError(payload?.error || "The wish could not be written down.");
+        setError(payload?.error || messages.wishes.writtenError);
         setPending(false);
         return;
       }
       setWishes((current) => [payload.wish as Wish, ...current]);
       setGift("");
       setReason("");
-      setNote("Your wish has been written down.");
+      setNote(messages.wishes.saved);
       setPending(false);
     } catch {
       setPending(false);
-      setError("We could not reach the house just now. Please try again.");
+      setError(messages.wishes.networkError);
     }
   }
 
   if (status !== "authenticated") {
     return (
       <main className="sheet-page">
-        <p className="quiet">Opening your place…</p>
+        <p className="quiet">{messages.wishes.loading}</p>
       </main>
     );
   }
@@ -96,11 +98,10 @@ export default function WishDesk() {
   return (
     <main className="sheet-page">
       <section className="sheet wide">
-        <p className="eyebrow">Your place at the table</p>
-        <h1>Your wish</h1>
+        <p className="eyebrow">{messages.wishes.eyebrow}</p>
+        <h1>{messages.wishes.title}</h1>
         <p className="sheet-lede">
-          Tell us the gift you would like, and why you want it. You may leave more
-          than one. The household reads every note.
+          {messages.wishes.lede}
         </p>
         {error && (
           <p className="alert" role="alert">
@@ -114,12 +115,12 @@ export default function WishDesk() {
         )}
         <form className="form" onSubmit={onSubmit}>
           <label className="field">
-            <span>What gift would you like?</span>
+            <span>{messages.wishes.giftLabel}</span>
             <input
               name="gift"
               value={gift}
               maxLength={LIMITS.giftMax}
-              placeholder="A wool coat, a book of poems, a train ticket"
+              placeholder={messages.wishes.giftPlaceholder}
               onChange={(event) => {
                 setGift(event.target.value);
                 setNote(null);
@@ -128,12 +129,12 @@ export default function WishDesk() {
             />
           </label>
           <label className="field">
-            <span>Why do you want it?</span>
+            <span>{messages.wishes.reasonLabel}</span>
             <textarea
               name="reason"
               value={reason}
               maxLength={LIMITS.reasonMax}
-              placeholder="A short story is enough. What would this gift change?"
+              placeholder={messages.wishes.reasonPlaceholder}
               onChange={(event) => {
                 setReason(event.target.value);
                 setNote(null);
@@ -142,21 +143,21 @@ export default function WishDesk() {
             />
           </label>
           <button className="btn btn-gold" type="submit" disabled={pending}>
-            {pending ? "Writing it down…" : "Send my wish"}
+            {pending ? messages.wishes.pending : messages.wishes.send}
           </button>
         </form>
 
         <div className="letters">
-          <h2>Wishes already left</h2>
-          {loading && <p className="muted">Looking through the book…</p>}
+          <h2>{messages.wishes.already}</h2>
+          {loading && <p className="muted">{messages.wishes.looking}</p>}
           {!loading && wishes.length === 0 && (
-            <p className="muted">Nothing is written here yet. The evening is still young.</p>
+            <p className="muted">{messages.wishes.empty}</p>
           )}
           {wishes.map((wish) => (
             <article className="letter" key={wish.id}>
               <h3>{wish.gift}</h3>
               <p>{wish.reason}</p>
-              <time dateTime={wish.createdAt}>{formatWhen(wish.createdAt)}</time>
+              <time dateTime={wish.createdAt}>{formatWhen(wish.createdAt, locale)}</time>
             </article>
           ))}
         </div>
