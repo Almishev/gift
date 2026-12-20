@@ -21,7 +21,7 @@ function Mark() {
   );
 }
 
-export default function Nav({ locale, messages }: { locale: Locale; messages: Dictionary }) {
+export default function Nav({ locale }: { locale: Locale }) {
   const { data, status } = useSession();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -33,6 +33,8 @@ export default function Nav({ locale, messages }: { locale: Locale; messages: Di
 
   useEffect(() => {
     document.documentElement.lang = activeLocale;
+    const secure = window.location.protocol === "https:" ? "; secure" : "";
+    document.cookie = `locale=${activeLocale}; path=/; max-age=31536000; samesite=lax${secure}`;
   }, [activeLocale]);
 
   function close() {

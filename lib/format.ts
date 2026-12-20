@@ -10,7 +10,6 @@ export function formatWhen(value: string, locale = "en") {
 
 export function joinedWith(
   user: { hasPassword: boolean; hasGoogle: boolean },
-  locale = "en",
   messages?: { admin: { password: string; google: string; passwordAndGoogle: string } },
 ) {
   if (!messages) return user.hasPassword && user.hasGoogle ? "Password and Google" : user.hasGoogle ? "Google" : "Password";

@@ -31,12 +31,12 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
-  const { locale, dictionary } = getDictionary("bg");
+  const { locale } = getDictionary("bg");
   return (
     <html lang={locale} data-scroll-behavior="smooth" className={`${display.variable} ${sans.variable}`}>
       <body>
         <Providers>
-          <Nav locale={locale} messages={dictionary} />
+          <Nav locale={locale} />
           {children}
         </Providers>
       </body>

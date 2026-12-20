@@ -24,7 +24,7 @@ export default function Ledger({ locale, messages }: { locale: Locale; messages:
 
   useEffect(() => {
     if (status === "unauthenticated") router.replace(`/${locale}/login`);
-  }, [status, router]);
+  }, [status, router, locale]);
 
   useEffect(() => {
     if (status !== "authenticated" || data?.user?.role !== "admin") return;
@@ -54,7 +54,7 @@ export default function Ledger({ locale, messages }: { locale: Locale; messages:
     return () => {
       cancelled = true;
     };
-  }, [status, data?.user?.role, router]);
+  }, [status, data?.user?.role, router, locale]);
 
   const rows = useMemo(() => {
     const flat = (users ?? []).flatMap((user): Row[] => {
@@ -175,7 +175,7 @@ export default function Ledger({ locale, messages }: { locale: Locale; messages:
                     {row.user.role === "admin" ? messages.admin.household : messages.admin.guestRole}
                   </span>
                 </td>
-                <td>{joinedWith(row.user, locale, messages)}</td>
+                <td>{joinedWith(row.user, messages)}</td>
                 <td>{formatWhen(row.user.createdAt, locale)}</td>
                 <td>{row.gift ? row.gift.gift : <span className="muted">{messages.admin.noWish}</span>}</td>
                 <td className="reason">{row.gift ? row.gift.reason : "—"}</td>

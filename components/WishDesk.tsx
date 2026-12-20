@@ -22,7 +22,7 @@ export default function WishDesk({ locale, messages }: { locale: Locale; message
 
   useEffect(() => {
     if (status === "unauthenticated") router.replace(`/${locale}/login?from=wish`);
-  }, [status, router]);
+  }, [status, router, locale]);
 
   useEffect(() => {
     if (status !== "authenticated") return;
@@ -48,7 +48,7 @@ export default function WishDesk({ locale, messages }: { locale: Locale; message
     return () => {
       cancelled = true;
     };
-  }, [status, router]);
+  }, [status, router, locale, messages.wishes.openedError]);
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
